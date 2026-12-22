@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-03-dag-and-overlap] - 2026-12-22
+### Added
+- `src/dag_and_overlap.py`: formal DoWhy GML DAG, out-of-fold Propensity Score estimation, common-support trimming (`loan_amnt >= $10k`, `PS in [0.05, 0.95]`), and IPW covariate balance diagnostics.
+- Figures: `fig03_causal_dag.png`, `fig04_propensity_overlap.png`, `fig05_love_plot_smd.png`.
+
 ## [step-02-eda-and-sample] - 2026-12-22
 ### Added
 - `src/data_prep.py`: chunked CSV reader filtering 2015-2017 closed loans (`Fully Paid`, `Charged Off`, $N = 837,940$) and generating a stratified 50,000-row local sample (`lc_sample_50k.parquet`).
