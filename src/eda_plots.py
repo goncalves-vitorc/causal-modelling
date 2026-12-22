@@ -40,10 +40,10 @@ def run_eda(sample_parquet_path: Path, figures_dir: Path) -> dict[str, object]:
         legend=False,
         ax=axes[0],
     )
-    axes[0].set_title("Taxa de Default Bruta por Prazo (Sem Controle)", fontsize=12, fontweight="bold")
-    axes[0].set_xlabel("Prazo do Empréstimo")
-    axes[0].set_ylabel("Taxa de Default")
-    axes[0].set_ylim(0, 0.42)
+    axes[0].set_title("Crude Default Rate by Loan Term (Unadjusted)", fontsize=12, fontweight="bold")
+    axes[0].set_xlabel("Loan Term")
+    axes[0].set_ylabel("Default Rate")
+    axes[0].set_ylim(0, 0.50)
     for idx, row in crude.iterrows():
         axes[0].text(
             idx,
@@ -71,11 +71,11 @@ def run_eda(sample_parquet_path: Path, figures_dir: Path) -> dict[str, object]:
         palette=["#2b6cb0", "#dd6b20"],
         ax=axes[1],
     )
-    axes[1].set_title("Taxa de Default por Faixa de FICO e Prazo", fontsize=12, fontweight="bold")
-    axes[1].set_xlabel("Faixa de FICO Score")
-    axes[1].set_ylabel("Taxa de Default")
-    axes[1].set_ylim(0, 0.42)
-    axes[1].legend(title="Prazo")
+    axes[1].set_title("Default Rate by FICO Band and Loan Term", fontsize=12, fontweight="bold")
+    axes[1].set_xlabel("FICO Score Band")
+    axes[1].set_ylabel("Default Rate")
+    axes[1].set_ylim(0, 0.50)
+    axes[1].legend(title="Term")
 
     plt.tight_layout()
     fig1_path = figures_dir / "fig01_eda_treatment_outcome.png"
@@ -85,10 +85,10 @@ def run_eda(sample_parquet_path: Path, figures_dir: Path) -> dict[str, object]:
     # Figure 2: Confounder & covariate distributions by treatment (36m vs 60m)
     fig, axes = plt.subplots(2, 2, figsize=(13, 9))
     plot_specs = [
-        ("loan_amnt", "Valor do Empréstimo (USD)", False, axes[0, 0]),
-        ("fico_range_low", "FICO Score (Limite Inferior)", False, axes[0, 1]),
+        ("loan_amnt", "Loan Amount (USD)", False, axes[0, 0]),
+        ("fico_range_low", "FICO Score (Lower Bound)", False, axes[0, 1]),
         ("dti", "Debt-to-Income (DTI %)", True, axes[1, 0]),
-        ("int_rate", "Taxa de Juros (%)", False, axes[1, 1]),
+        ("int_rate", "Interest Rate (%)", False, axes[1, 1]),
     ]
 
     for col, title, clip_99, ax in plot_specs:
@@ -108,10 +108,10 @@ def run_eda(sample_parquet_path: Path, figures_dir: Path) -> dict[str, object]:
         )
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_xlabel(col)
-        ax.set_ylabel("Densidade")
+        ax.set_ylabel("Density")
 
     fig.suptitle(
-        "Distribuição das Covariáveis por Prazo (36 vs 60 meses) — Sinal de Viés de Seleção",
+        "Covariate Distributions by Loan Term (36 vs 60 months) — Selection Bias Signal",
         fontsize=13,
         fontweight="bold",
         y=1.01,
