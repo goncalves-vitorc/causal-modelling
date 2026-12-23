@@ -1,16 +1,76 @@
-# Causal Modelling — Risco de Crédito (Lending Club)
+# Causal Modelling — Credit Risk (Lending Club)
 
-Projeto didático de **Inferência Causal e Causal Machine Learning** aplicado a risco de crédito, utilizando dados do **Lending Club** (`accepted_2007_to_2018Q4`).
+A didactic, end-to-end **Causal Inference & Causal Machine Learning** project applied to credit risk using the **Lending Club** dataset (`accepted_2007_to_2018Q4`).
 
-## Objetivo
-Ir além da modelagem preditiva tradicional (*Behaviour Score*, $P(Y \mid X)$) para responder perguntas intervencionais ($P(Y \mid do(T))$):
-> *Qual o efeito causal de conceder um prazo de pagamento maior (`60 meses` vs. `36 meses`) sobre a probabilidade de default, e como esse efeito varia entre diferentes perfis de clientes (CATE)?*
+---
 
-## Roteiro do Projeto
-1. **Setup e Ambiente** (`step-01-setup`)
-2. **Ingestão Leve, Filtros e EDA Causal** (`step-02-eda-and-sample`)
-3. **Formulação da DAG e Diagnóstico de Overlap** (`step-03-dag-and-overlap`)
-4. **Baseline Preditivo (SHAP) vs. ATE via Double Machine Learning** (`step-04-dml-ate`)
-5. **Efeitos Heterogêneos (CATE) com Causal Forest** (`step-05-causal-forest-cate`)
-6. **Testes de Refutação e Análise de Sensibilidade** (`step-06-refutation`)
-7. **Guia Visual e Execução em Escala (Kaggle)** (`step-07-docs-and-kaggle`)
+## Business Question
+Traditional credit risk models (*Behaviour / Application Scores*) estimate **association** ($P(Y \mid X)$). Here we answer an **interventional** question ($P(Y \mid do(T))$):
+
+> **What is the causal effect of granting a `60-month` loan term vs. a `36-month` loan term on default probability, and how does that effect vary across borrower profiles (CATE)?**
+
+---
+
+## Key Results Summary
+
+| Metric / Method | Scope | Estimated Effect (60m vs 36m) | Takeaway |
+|---|---|---|---|
+| Crude Difference | Full 50k sample | **+17.98 p.p.** | Includes selection bias & `< $10k` positivity violation |
+| Crude Difference | Common Support ($n=32,853$) | **+17.91 p.p.** | Confounding from `loan_amnt`, `dti`, `revol_util` still present |
+| Predictive ML (S-Learner) | Common Support | **+14.85 p.p.** | Regularization shrinkage, no causal CI |
+| **Causal ATE (`LinearDML`)** | Common Support | **+15.85 p.p.** *(95% CI: [14.83, 16.86])* | Unbiased average causal effect under observed $W$ |
+| **CATE (`CausalForestDML`)** | Common Support | **+9.64 to +21.04 p.p.** *(P5–P95)* | Ranges from **+10.2 p.p.** (FICO 741+, Low DTI) to **+19.5 p.p.** (FICO 600–670, High DTI) |
+| **Refutations (`DoWhy`)** | Placebo / Random / Subset | **+0.01 / +15.89 / +15.92 p.p.** | Passes all falsification checks; **E-value = 3.20** |
+
+---
+
+## Step-by-Step Visual Guide
+
+### 1. Cohort & Causal EDA (`src/data_prep.py`, `src/eda_plots.py`)
+- Filtered **2,260,701** raw loans to closed **2015–2017** originations (`Fully Paid` / `Charged Off`, $N = 837,940$) to avoid right-censoring bias (`Current` loans).
+- Built a stratified **50,000-loan** local sample (`21.86%` default, `23.16%` 60-month term).
+
+![Crude vs FICO-stratified Default Rate](reports/figures/fig01_eda_treatment_outcome.png)
+![Covariate Distributions by Term](reports/figures/fig02_eda_confounders_by_term.png)
+
+### 2. Causal DAG, Overlap & Covariate Balance (`src/dag_and_overlap.py`)
+- Separated pre-treatment confounders $W$ (`fico_range_low`, `annual_inc`, `dti`, `loan_amnt`, `revol_util`, `emp_length_num`, `delinq_2yrs`, `inq_last_6mths`, `home_ownership`, `purpose`) from the mediator `int_rate` (excluded from $W$ to prevent overcontrol bias).
+- Trimmed to **Common Support** (`loan_amnt >= $10,000` and Propensity Score $\in [0.05, 0.95]$, retaining $n = 32,853$ loans).
+- IPW + trimming reduced every covariate's `|SMD|` from up to `0.968` (`loan_amnt`) down to `<= 0.021`.
+
+![Causal DAG](reports/figures/fig03_causal_dag.png)
+![Propensity Score Overlap](reports/figures/fig04_propensity_overlap.png)
+![Love Plot](reports/figures/fig05_love_plot_smd.png)
+
+### 3. Predictive Baseline (SHAP) vs. Double Machine Learning (`src/dml_ate.py`)
+- `LinearDML` (`DoWhy` + `EconML`, 5-fold cross-fitting) isolates **+15.85 p.p.** ATE after orthogonalizing both $Y$ and $T$ against $W$.
+
+![Predictive SHAP vs DML ATE](reports/figures/fig06_predictive_shap_vs_dml.png)
+
+### 4. Heterogeneous Effects (CATE) with `CausalForestDML` (`src/causal_forest_cate.py`, `src/cate_curves.py`)
+- `dti` (`38.4%`) and `annual_inc` (`21.3%`) drive the largest heterogeneity in term-extension risk.
+
+![CATE Heterogeneity](reports/figures/fig07_cate_heterogeneity.png)
+![CATE Policy Tree](reports/figures/fig08_cate_policy_tree.png)
+![CATE Curves by DTI and FICO](reports/figures/fig10_cate_curves_dti_fico.png)
+
+### 5. Refutation Tests & Sensitivity Analysis (`src/refutation.py`)
+- Placebo permutation drops the effect to **+0.01 p.p.**; Random Common Cause (**+15.89 p.p.**) and 80% Data Subset (**+15.92 p.p.**) remain stable.
+- An unobserved confounder $U$ would need an **E-value = 3.20** (strong simultaneous effect on both $T$ and $Y$) to nullify the estimated ATE.
+
+![Refutation and Sensitivity](reports/figures/fig09_refutation_and_sensitivity.png)
+
+---
+
+## Running Locally or on Kaggle Cloud
+
+```bash
+# 1. Install environment with uv
+uv sync --python 3.11
+
+# 2. Run full pipeline on the 50k local sample
+.venv/bin/python -m scripts.run_full_pipeline --parquet data/processed/lc_sample_50k.parquet
+
+# 3. (Optional) Scale to the full 2015-2017 closed cohort (837,940 rows) on Kaggle Cloud
+.venv/bin/python -m scripts.run_full_pipeline --parquet data/processed/lc_2015_2017_closed.parquet
+```
