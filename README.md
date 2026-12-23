@@ -74,3 +74,42 @@ uv sync --python 3.11
 # 3. (Optional) Scale to the full 2015-2017 closed cohort (837,940 rows) on Kaggle Cloud
 .venv/bin/python -m scripts.run_full_pipeline --parquet data/processed/lc_2015_2017_closed.parquet
 ```
+
+---
+
+## Part 2 — Continuous Treatments: `int_rate` and `loan_amnt` (`project/lending-club-continuous`)
+
+### Continuous Summary
+
+| Treatment | Unit | Unadjusted OLS | Causal ATE (`LinearDML`) | CATE Range (`P5–P95`) | Placebo Refuter |
+|---|---|---|---|---|---|
+| `int_rate` | `+1 p.p.` interest rate | **+2.44 p.p.** | **+1.61 p.p.** *(95% CI: [1.50, 1.71])* | `+1.27` to `+2.00 p.p.` | **-0.006 p.p.** |
+| `loan_amnt_k` | `+$1,000` loan amount | **+0.33 p.p.** | **+0.72 p.p.** *(95% CI: [0.67, 0.77])* | `+0.44` to `+1.44 p.p.` | **0.000 p.p.** |
+
+### 6. Separate Causal DAGs & Residual Positivity (`src/continuous_dags.py`)
+- For `int_rate -> default`, `grade`/`sub_grade` are excluded (deterministic proxy of `int_rate`). Residual `SD = 3.62 p.p.` (`R² = 0.454`).
+- For `loan_amnt -> default`, `term_60m` and `int_rate` are excluded as mediators. Residual `SD = $7.18k` (`R² = 0.347`).
+
+![DAG int_rate](reports/figures/fig11a_dag_int_rate.png)
+![DAG loan_amnt](reports/figures/fig11b_dag_loan_amnt.png)
+![Residual Overlap int_rate](reports/figures/fig12a_overlap_int_rate.png)
+![Residual Overlap loan_amnt](reports/figures/fig12b_overlap_loan_amnt.png)
+
+### 7. Continuous `LinearDML` ATE (`src/continuous_dml_ate.py`)
+- **Negative confounding (suppression bias) on `loan_amnt`:** higher-income borrowers receive larger loans, masking risk in the unadjusted slope (`+0.33 p.p.`); once `W` is controlled, the causal effect more than doubles to **`+0.72 p.p.` per `+$1k`**.
+
+![ATE int_rate](reports/figures/fig13a_dml_ate_int_rate.png)
+![ATE loan_amnt](reports/figures/fig13b_dml_ate_loan_amnt.png)
+
+### 8. Continuous `CausalForestDML` CATE & Curves (`src/continuous_cate.py`)
+- `annual_inc` accounts for **85.2%** of CATE heterogeneity for `loan_amnt_k`.
+
+![CATE int_rate](reports/figures/fig14a_cate_int_rate.png)
+![CATE loan_amnt](reports/figures/fig14b_cate_loan_amnt.png)
+![CATE Curves int_rate](reports/figures/fig15a_cate_curves_int_rate.png)
+![CATE Curves loan_amnt](reports/figures/fig15b_cate_curves_loan_amnt.png)
+
+### 9. Continuous Refutation Tests (`src/continuous_refutation.py`)
+
+![Refutation int_rate](reports/figures/fig16a_refutation_int_rate.png)
+![Refutation loan_amnt](reports/figures/fig16b_refutation_loan_amnt.png)
