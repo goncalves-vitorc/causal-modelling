@@ -21,7 +21,8 @@ def _refute_single_continuous(
     treat_col: str,
     unit_label: str,
     color: str,
-    output_path: Path,
+    ref_output_path: Path,
+    sens_output_path: Path,
 ) -> dict[str, object]:
     model_df, w_cols = _encode_df(df, confounders, treat_col)
 
@@ -106,7 +107,51 @@ def _refute_single_continuous(
         ax.text(i, v + 0.05, f"{v:+.2f} p.p.", ha="center", fontweight="bold")
 
     plt.tight_layout()
-    fig.savefig(output_path, dpi=150)
+    fig.savefig(ref_output_path, dpi=150)
+    plt.close(fig)
+
+    # Sensitivity curve to unobserved confounding (U)
+    strengths = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+    sens_effects = []
+    for s in strengths:
+        ref_u = causal_model.refute_estimate(
+            estimand,
+            est,
+            method_name="add_unobserved_common_cause",
+            confounders_effect_on_treatment="linear",
+            confounders_effect_on_outcome="linear",
+            effect_strength_on_treatment=s,
+            effect_strength_on_outcome=s,
+        )
+        sens_effects.append(float(ref_u.new_effect) * 100)
+
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+    ax.plot(
+        strengths,
+        sens_effects,
+        marker="o",
+        linewidth=2.2,
+        color="#c53030",
+        label="Adjusted ATE under Unobserved U",
+    )
+    ax.axhline(
+        orig_ate * 100,
+        color=color,
+        linestyle="--",
+        linewidth=1.5,
+        label=f"Original ATE ({orig_ate * 100:+.2f} p.p.)",
+    )
+    ax.axhline(0, color="#1a202c", linestyle=":", linewidth=1.2, label="Zero Effect")
+    ax.set_xlabel("Unobserved Confounder Strength (on T & Y)")
+    ax.set_ylabel(f"Adjusted ATE per {unit_label} (p.p.)")
+    ax.set_title(
+        f"Sensitivity to Unobserved Confounding: {treat_col} -> default",
+        fontsize=12,
+        fontweight="bold",
+    )
+    ax.legend()
+    plt.tight_layout()
+    fig.savefig(sens_output_path, dpi=150)
     plt.close(fig)
 
     return {
@@ -115,7 +160,10 @@ def _refute_single_continuous(
         "random_common_cause_pp": round(float(ref_random.new_effect) * 100, 3),
         "data_subset_pp": round(float(ref_subset.new_effect) * 100, 3),
         "placebo_pp": round(float(ref_placebo.new_effect) * 100, 3),
-        "figure": str(output_path),
+        "sensitivity_curve_pp": {
+            str(s): round(val, 3) for s, val in zip(strengths, sens_effects)
+        },
+        "figures": [str(ref_output_path), str(sens_output_path)],
     }
 
 
@@ -134,6 +182,7 @@ def run_continuous_refutations(sample_parquet_path: Path, figures_dir: Path) -> 
         "+1 p.p. interest rate",
         "#dd6b20",
         figures_dir / "fig16a_refutation_int_rate.png",
+        figures_dir / "fig17a_sensitivity_int_rate.png",
     )
     res_amt = _refute_single_continuous(
         df,
@@ -142,6 +191,7 @@ def run_continuous_refutations(sample_parquet_path: Path, figures_dir: Path) -> 
         "+$1,000 loan amount",
         "#2b6cb0",
         figures_dir / "fig16b_refutation_loan_amnt.png",
+        figures_dir / "fig17b_sensitivity_loan_amnt.png",
     )
     return {"int_rate": res_rate, "loan_amnt_k": res_amt}
 
