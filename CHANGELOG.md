@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-06-refutation] - 2026-12-22
+### Added
+- `src/refutation.py`: DoWhy refutation suite (`placebo_treatment_refuter`, `random_common_cause`, `data_subset_refuter`) and unobserved confounding sensitivity analysis (`add_unobserved_common_cause` + E-value).
+- Figure: `fig09_refutation_and_sensitivity.png`.
+
 ## [step-05-causal-forest-cate] - 2026-12-22
 ### Added
 - `src/causal_forest_cate.py`: `CausalForestDML` estimation of individual CATE ($\tau(X)$) and `SingleTreeCateInterpreter` segment rules on the common-support cohort ($n = 32,853$).
