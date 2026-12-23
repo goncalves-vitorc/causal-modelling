@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-04-dml-ate] - 2026-12-22
+### Added
+- `src/dml_ate.py`: predictive baseline (`HistGradientBoostingClassifier` + SHAP) vs. `DoWhy` + `EconML` `LinearDML` ATE estimation on the common-support cohort ($n = 32,853$).
+- Figure: `fig06_predictive_shap_vs_dml.png`.
+
 ## [step-03-dag-and-overlap] - 2026-12-22
 ### Added
 - `src/dag_and_overlap.py`: formal DoWhy GML DAG, out-of-fold Propensity Score estimation, common-support trimming (`loan_amnt >= $10k`, `PS in [0.05, 0.95]`), and IPW covariate balance diagnostics.
