@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-05-causal-forest-cate] - 2026-12-22
+### Added
+- `src/causal_forest_cate.py`: `CausalForestDML` estimation of individual CATE ($\tau(X)$) and `SingleTreeCateInterpreter` segment rules on the common-support cohort ($n = 32,853$).
+- Figures: `fig07_cate_heterogeneity.png`, `fig08_cate_policy_tree.png`.
+
 ## [step-04-dml-ate] - 2026-12-22
 ### Added
 - `src/dml_ate.py`: predictive baseline (`HistGradientBoostingClassifier` + SHAP) vs. `DoWhy` + `EconML` `LinearDML` ATE estimation on the common-support cohort ($n = 32,853$).
