@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-02-dml-continuous-ate] - 2026-12-22
+### Added
+- `src/continuous_dml_ate.py`: continuous `LinearDML` ATE estimation (`discrete_treatment=False`) for `int_rate` (+1 p.p.) and `loan_amnt_k` (+$1k).
+- Figures: `fig13a_dml_ate_int_rate.png`, `fig13b_dml_ate_loan_amnt.png`.
+
 ## [step-01-continuous-dags] - 2026-12-22
 ### Added
 - `src/continuous_dags.py`: Causal DAGs and continuous residual variation (positivity) diagnostics for `int_rate` and `loan_amnt`.
