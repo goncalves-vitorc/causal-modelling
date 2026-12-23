@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-01-continuous-dags] - 2026-12-22
+### Added
+- `src/continuous_dags.py`: Causal DAGs and continuous residual variation (positivity) diagnostics for `int_rate` and `loan_amnt`.
+- Figures: `fig11_continuous_dags.png`, `fig12_continuous_overlap.png`.
+
 ## [step-07-docs-and-kaggle] - 2026-12-22
 ### Added
 - `src/cate_curves.py`: smooth CATE response curves across `dti` and `fico_range_low` (`fig10_cate_curves_dti_fico.png`).
