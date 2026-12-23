@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-03-continuous-cate] - 2026-12-22
+### Added
+- `src/continuous_cate.py`: `CausalForestDML` CATE distributions and response curves for `int_rate` and `loan_amnt_k`.
+- Figures: `fig14a_cate_int_rate.png`, `fig14b_cate_loan_amnt.png`, `fig15a_cate_curves_int_rate.png`, `fig15b_cate_curves_loan_amnt.png`.
+
 ## [step-02-dml-continuous-ate] - 2026-12-22
 ### Added
 - `src/continuous_dml_ate.py`: continuous `LinearDML` ATE estimation (`discrete_treatment=False`) for `int_rate` (+1 p.p.) and `loan_amnt_k` (+$1k).
