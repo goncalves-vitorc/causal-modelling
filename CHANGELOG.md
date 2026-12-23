@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-07-docs-and-kaggle] - 2026-12-22
+### Added
+- `src/cate_curves.py`: smooth CATE response curves across `dti` and `fico_range_low` (`fig10_cate_curves_dti_fico.png`).
+- `scripts/run_full_pipeline.py`: CLI entrypoint for local 50k sample or full 2015-2017 cohort execution on Kaggle.
+- Complete English visual guide in `README.md` embedding all 10 figures and summary tables.
+
 ## [step-06-refutation] - 2026-12-22
 ### Added
 - `src/refutation.py`: DoWhy refutation suite (`placebo_treatment_refuter`, `random_common_cause`, `data_subset_refuter`) and unobserved confounding sensitivity analysis (`add_unobserved_common_cause` + E-value).
