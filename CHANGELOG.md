@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file by step.
 
+## [step-04-continuous-refutation] - 2026-12-22
+### Added
+- `src/continuous_refutation.py`: separate DoWhy refutation tests for `int_rate` (`fig16a_refutation_int_rate.png`) and `loan_amnt_k` (`fig16b_refutation_loan_amnt.png`).
+- Updated `README.md` with Part 2 (Continuous Treatments) visual guide and summary table.
+
 ## [step-03-continuous-cate] - 2026-12-22
 ### Added
 - `src/continuous_cate.py`: `CausalForestDML` CATE distributions and response curves for `int_rate` and `loan_amnt_k`.
