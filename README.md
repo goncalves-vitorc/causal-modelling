@@ -113,3 +113,9 @@ uv sync --python 3.11
 
 ![Refutation int_rate](reports/figures/fig16a_refutation_int_rate.png)
 ![Refutation loan_amnt](reports/figures/fig16b_refutation_loan_amnt.png)
+
+### 10. Continuous Sensitivity to Unobserved Confounding (`src/continuous_refutation.py`)
+- Both continuous estimates remain strictly positive even under strong simulated unobserved confounding (`s = 0.30`: `+0.97 p.p.` for `int_rate` and `+0.54 p.p.` for `loan_amnt_k`).
+
+![Sensitivity int_rate](reports/figures/fig17a_sensitivity_int_rate.png)
+![Sensitivity loan_amnt](reports/figures/fig17b_sensitivity_loan_amnt.png)
