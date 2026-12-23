@@ -325,3 +325,179 @@ if __name__ == "__main__":
     for k, v in out.items():
         print(f"=== {k} ===")
         print(v)
+
+
+def plot_all_dags_overview(output_path: Path) -> Path:
+    """Plot all 3 Causal DAGs (term_60m, int_rate, loan_amnt) side-by-side for presentations."""
+    fig, axes = plt.subplots(1, 3, figsize=(20, 6.8))
+
+    specs = [
+        (
+            axes[0],
+            [
+                ("History\n(FICO, delinq, inq)", "term_60m"),
+                ("History\n(FICO, delinq, inq)", "default"),
+                ("Capacity & Size\n(inc, dti, loan_amnt)", "term_60m"),
+                ("Capacity & Size\n(inc, dti, loan_amnt)", "default"),
+                ("term_60m", "default"),
+                ("term_60m", "Mediator (M)\n(int_rate)"),
+                ("Mediator (M)\n(int_rate)", "default"),
+                ("Unobserved (U)", "term_60m"),
+                ("Unobserved (U)", "default"),
+            ],
+            {
+                "History\n(FICO, delinq, inq)": (-0.85, 1.05),
+                "Capacity & Size\n(inc, dti, loan_amnt)": (0.85, 1.05),
+                "term_60m": (-0.75, 0.05),
+                "Mediator (M)\n(int_rate)": (0.0, -0.45),
+                "default": (0.75, 0.05),
+                "Unobserved (U)": (0.0, -1.10),
+            },
+            {
+                "History\n(FICO, delinq, inq)": "#2b6cb0",
+                "Capacity & Size\n(inc, dti, loan_amnt)": "#2b6cb0",
+                "term_60m": "#dd6b20",
+                "Mediator (M)\n(int_rate)": "#805ad5",
+                "default": "#c53030",
+                "Unobserved (U)": "#718096",
+            },
+            "1. Loan Term (60m vs 36m)\n(int_rate = Mediator)",
+        ),
+        (
+            axes[1],
+            [
+                ("History\n(FICO, delinq, inq)", "int_rate"),
+                ("History\n(FICO, delinq, inq)", "default"),
+                ("Loan & Capacity\n(inc, dti, amt, term)", "int_rate"),
+                ("Loan & Capacity\n(inc, dti, amt, term)", "default"),
+                ("int_rate", "default"),
+                ("Unobserved (U)", "int_rate"),
+                ("Unobserved (U)", "default"),
+            ],
+            {
+                "History\n(FICO, delinq, inq)": (-0.85, 1.05),
+                "Loan & Capacity\n(inc, dti, amt, term)": (0.85, 1.05),
+                "int_rate": (-0.75, 0.05),
+                "default": (0.75, 0.05),
+                "Unobserved (U)": (0.0, -1.10),
+            },
+            {
+                "History\n(FICO, delinq, inq)": "#2b6cb0",
+                "Loan & Capacity\n(inc, dti, amt, term)": "#2b6cb0",
+                "int_rate": "#dd6b20",
+                "default": "#c53030",
+                "Unobserved (U)": "#718096",
+            },
+            "2. Interest Rate (int_rate)\n(grade/sub_grade excluded)",
+        ),
+        (
+            axes[2],
+            [
+                ("History\n(FICO, delinq, inq)", "loan_amnt"),
+                ("History\n(FICO, delinq, inq)", "default"),
+                ("Capacity\n(annual_inc, dti)", "loan_amnt"),
+                ("Capacity\n(annual_inc, dti)", "default"),
+                ("loan_amnt", "default"),
+                ("loan_amnt", "Mediator (M)\n(term_60m, int_rate)"),
+                ("Mediator (M)\n(term_60m, int_rate)", "default"),
+                ("Unobserved (U)", "loan_amnt"),
+                ("Unobserved (U)", "default"),
+            ],
+            {
+                "History\n(FICO, delinq, inq)": (-0.85, 1.05),
+                "Capacity\n(annual_inc, dti)": (0.85, 1.05),
+                "loan_amnt": (-0.75, 0.05),
+                "Mediator (M)\n(term_60m, int_rate)": (0.0, -0.45),
+                "default": (0.75, 0.05),
+                "Unobserved (U)": (0.0, -1.10),
+            },
+            {
+                "History\n(FICO, delinq, inq)": "#2b6cb0",
+                "Capacity\n(annual_inc, dti)": "#2b6cb0",
+                "loan_amnt": "#dd6b20",
+                "Mediator (M)\n(term_60m, int_rate)": "#805ad5",
+                "default": "#c53030",
+                "Unobserved (U)": "#718096",
+            },
+            "3. Loan Amount (loan_amnt)\n(term_60m & int_rate = Mediators)",
+        ),
+    ]
+
+    for ax, edges, pos, node_colors, title in specs:
+        g = nx.DiGraph()
+        g.add_edges_from(edges)
+        ax.set_xlim(-1.5, 1.5)
+        ax.set_ylim(-1.45, 1.45)
+
+        obs_edges = [
+            e for e in g.edges() if "Unobserved" not in e[0] and "Mediator" not in e[0] and "Mediator" not in e[1]
+        ]
+        med_edges = [e for e in g.edges() if "Mediator" in e[0] or "Mediator" in e[1]]
+        unobs_edges = [e for e in g.edges() if "Unobserved" in e[0]]
+
+        for edgelist, color, style, rad in [
+            (obs_edges, "#2d3748", "solid", 0.04),
+            (med_edges, "#805ad5", "dashed", 0.06),
+            (unobs_edges, "#718096", "dotted", 0.04),
+        ]:
+            if edgelist:
+                nx.draw_networkx_edges(
+                    g,
+                    pos,
+                    edgelist=edgelist,
+                    arrows=True,
+                    arrowsize=16,
+                    edge_color=color,
+                    style=style,
+                    width=1.7,
+                    connectionstyle=f"arc3,rad={rad}",
+                    node_size=3600,
+                    ax=ax,
+                )
+
+        for node, (x, y) in pos.items():
+            ax.text(
+                x,
+                y,
+                node,
+                ha="center",
+                va="center",
+                fontsize=8.5,
+                fontweight="bold",
+                color="white",
+                bbox=dict(
+                    boxstyle="round,pad=0.45,rounding_size=0.16",
+                    facecolor=node_colors[node],
+                    edgecolor="white",
+                    linewidth=1.3,
+                ),
+                zorder=5,
+            )
+        ax.set_title(title, fontsize=11.5, fontweight="bold", pad=10)
+        ax.axis("off")
+
+    legend_handles = [
+        mpatches.Patch(color="#2b6cb0", label="Pre-treatment Confounders (W)"),
+        mpatches.Patch(color="#dd6b20", label="Treatment (T)"),
+        mpatches.Patch(color="#805ad5", label="Mediators (M, Excluded from W)"),
+        mpatches.Patch(color="#c53030", label="Outcome (Y): default"),
+        mpatches.Patch(color="#718096", label="Unobserved Confounders (U)"),
+    ]
+    fig.legend(
+        handles=legend_handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, -0.02),
+        ncol=5,
+        frameon=True,
+        fontsize=10.5,
+    )
+    fig.suptitle(
+        "Causal DAGs Across All Three Credit Policy Levers",
+        fontsize=14.5,
+        fontweight="bold",
+        y=1.02,
+    )
+    plt.tight_layout()
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return output_path
